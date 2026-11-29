@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OddzwonBot – odzyskaj klientów z nieodebranych połączeń</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📲%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e4e8f1;--brand:#2563eb;--brand-d:#1d4ed8;--brand-bg:#dbeafe;--green:#15803d;--green-bg:#dcfce7;--amber:#b45309;--amber-bg:#fef3c7;--red:#b91c1c;--red-bg:#fee2e2;--gray-bg:#eef1f6;--side:#0b1220;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:0 0 6px}
+p{margin:0 0 8px}
+a{color:var(--brand)}
+.app{display:flex;min-height:100vh}
+.side{width:244px;background:var(--side);color:#cbd5e1;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:19px;padding:4px 8px 16px;letter-spacing:-.02em}
+.logo i{font-style:normal;background:linear-gradient(135deg,#3b82f6,#22c55e);border-radius:10px;width:34px;height:34px;display:grid;place-items:center;font-size:18px}
+.nav{border:0;background:none;color:inherit;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14.5px}
+.nav:hover{background:#17213a}
+.nav.on{background:#1e3a8a;color:#fff}
+.side .sp{flex:1}
+.planbox{background:#111b30;border:1px solid #22304f;border-radius:12px;padding:12px;font-size:13px;cursor:pointer}
+.planbox b{color:#fff;display:block;font-size:15px}
+.side .ghost{background:none;border:1px dashed #334363;color:#94a3b8;border-radius:10px;padding:9px;cursor:pointer;font-size:13px}
+.side .ghost:hover{color:#fff;border-color:#64748b}
+.main{flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
+.top .mlogo{display:none;font-weight:800;margin-right:auto}
+.top select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-weight:600}
+.view{padding:24px;max-width:1180px;margin:0 auto}
+.tabbar{display:none}
+.sub{color:var(--muted);margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .l{color:var(--muted);font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+.kpi .v{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.money{background:linear-gradient(135deg,#ecfdf5,#fff);border-color:#bbf7d0}
+.kpi.money .v{color:var(--green)}
+.hero{background:linear-gradient(120deg,#0b1220,#1e3a8a);color:#fff;border-radius:var(--r);padding:20px 22px;margin-bottom:16px}
+.hero h1{color:#fff}
+.hero p{color:#cbd5e1;margin:0}
+.hero b{color:#86efac}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:13.5px}
+.chip:hover{border-color:#94a3b8}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip .x{margin-left:6px;opacity:.6}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700;font-size:14px}
+.btn:hover{border-color:#94a3b8}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-d)}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.big{padding:13px 18px;font-size:15.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--gray-bg);color:#475569;white-space:nowrap}
+.tag.ok{background:var(--green-bg);color:var(--green)}
+.tag.wait{background:var(--amber-bg);color:var(--amber)}
+.tag.done{background:var(--gray-bg);color:#475569}
+.tag.red{background:var(--red-bg);color:var(--red)}
+.tag.blue{background:var(--brand-bg);color:var(--brand-d)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.chart{display:flex;gap:6px;align-items:flex-end;height:140px;padding-top:6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.chart .bars{flex:1;display:flex;align-items:flex-end;gap:2px;width:100%;justify-content:center}
+.chart i{display:block;width:42%;max-width:14px;border-radius:4px 4px 0 0;min-height:2px}
+.chart i.m{background:#cbd5e1}
+.chart i.g{background:#22c55e}
+.chart span{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+label{font-size:13px;font-weight:700;display:block;margin:0 0 4px}
+.field{margin-bottom:12px}
+input[type=text],input[type=number],input[type=time],input[type=date],select.f,textarea{width:100%;border:1px solid #cdd5e3;border-radius:10px;padding:9px 11px;background:#fff}
+textarea{min-height:86px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:#60a5fa}
+.hint{font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone{width:100%;max-width:350px;margin:0 auto;border:11px solid #111827;border-radius:40px;background:#fff;overflow:hidden;box-shadow:0 20px 40px rgba(15,23,42,.18)}
+.ph-head{background:#f3f4f6;padding:10px;text-align:center;font-size:12.5px;border-bottom:1px solid #e5e7eb}
+.ph-head b{display:block;font-size:14px}
+.thread{height:390px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:7px;background:#fff}
+.b{max-width:84%;padding:8px 12px;border-radius:17px;font-size:14px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.b small{display:block;font-size:10px;opacity:.6;margin-top:2px}
+.b.bot{background:#e5e7eb;align-self:flex-start;border-bottom-left-radius:4px}
+.b.client{background:#2563eb;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.sys{align-self:center;font-size:12px;color:#6b7280;background:#f3f4f6;padding:5px 11px;border-radius:99px;text-align:center}
+.sys.miss{background:var(--red-bg);color:var(--red)}
+.typing{display:flex;gap:4px;padding:11px 13px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9ca3af;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.ph-in{display:flex;gap:6px;padding:8px;border-top:1px solid #e5e7eb;background:#f9fafb}
+.ph-in input{flex:1;border:1px solid #d1d5db;border-radius:99px;padding:8px 13px}
+.ph-in button{border:0;background:var(--brand);color:#fff;border-radius:99px;padding:0 15px;font-weight:700;cursor:pointer}
+.qr{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.qr .chip{font-size:12.5px;text-align:left;border-radius:12px;font-weight:500}
+.timer{display:flex;align-items:center;gap:16px}
+.timer .big{font-size:38px;font-weight:800;letter-spacing:-.03em;min-width:98px}
+.bar{height:9px;background:var(--gray-bg);border-radius:9px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);width:0;transition:width .1s}
+.ai-row{display:grid;grid-template-columns:118px 1fr;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px;align-items:start}
+.ai-row:last-of-type{border-bottom:0}
+.ai-row .k{color:var(--muted);font-weight:600;font-size:13px}
+.ai-row .val.new{animation:flash 1.3s}
+@keyframes flash{0%{background:#fef08a}100%{background:transparent}}
+.miss-v{color:#94a3b8}
+.prog{height:8px;background:var(--gray-bg);border-radius:9px;overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+pre{background:#0b1220;color:#d1fae5;border-radius:10px;padding:12px;overflow:auto;font-size:12.5px;line-height:1.5;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.bk{display:grid;grid-template-columns:76px 1fr auto;gap:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:10px;align-items:start}
+.bk.ok{border-left:5px solid #22c55e}.bk.wait{border-left:5px solid #f59e0b}.bk.done{border-left:5px solid #cbd5e1;opacity:.85}
+.bk-time b{font-size:20px;display:block}
+.bk-time small{color:var(--muted)}
+.bk-t{font-weight:700}
+.bk-s{color:var(--muted);font-size:13.5px}
+.bk-note{margin-top:6px;font-size:13px;background:var(--amber-bg);padding:5px 9px;border-radius:8px;display:inline-block}
+.bk-side{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.bk-val{font-weight:800;font-size:17px}
+.bk-side select{border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:13px;font-weight:600;background:#fff}
+.dayh{font-weight:800;margin:18px 0 8px;text-transform:capitalize}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:16px}
+.wd{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;font-size:12.5px}
+.wd b{display:block;font-size:18px}
+.wd.on{border-color:var(--brand);background:var(--brand-bg)}
+.wd .n{display:inline-block;margin-top:3px;background:var(--brand);color:#fff;border-radius:99px;padding:0 7px;font-size:11px;font-weight:700}
+.wd .n.z{background:#e2e8f0;color:#64748b}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
+.dlg{background:#fff;border-radius:16px;padding:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.sl{margin-bottom:18px}
+.sl .top2{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:2px}
+.sl .top2 b{color:var(--brand-d)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.plan{border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.plan.on{border-color:var(--brand);background:var(--brand-bg)}
+.plan b{font-size:20px;display:block}
+.plan small{color:var(--muted);display:block;margin-top:4px}
+.res{background:linear-gradient(135deg,#052e16,#14532d);color:#fff;border:0}
+.res .huge{font-size:44px;font-weight:800;letter-spacing:-.03em;color:#86efac}
+.res .ln{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:14.5px}
+.res .ln:last-child{border:0}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 18px}
+.flow span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600;font-size:13.5px}
+.flow em{font-style:normal;color:#94a3b8}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;margin-bottom:16px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+.codewrap{position:relative}
+.codewrap .btn{position:absolute;right:8px;top:14px;font-size:12px;padding:4px 8px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+.note{background:var(--amber-bg);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#78350f}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+ .side{display:none}
+ .top{padding:10px 14px}
+ .top .mlogo{display:block}
+ .view{padding:16px 14px 100px}
+ .g2,.g3,.plans{grid-template-columns:1fr}
+ .kpis{grid-template-columns:1fr 1fr}
+ .kpi .v{font-size:23px}
+ .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+ .tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;color:var(--muted);padding:5px 0;cursor:pointer;font-weight:600}
+ .tabbar button span{font-size:19px}
+ .tabbar button.on{color:var(--brand)}
+ .bk{grid-template-columns:62px 1fr}
+ .bk-side{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;flex-wrap:wrap}
+ .two{grid-template-columns:1fr}
+ .week{gap:4px}
+ .hide-m{display:none}
+ .toast{bottom:84px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <header class="top" id="top"></header>
+    <main id="view" class="view"></main>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="modal"></div>
+<div id="toast" class="toast"></div>
+<noscript>Ta aplikacja wymaga włączonego JavaScriptu.</noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ NARZĘDZIA ============ */
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pYmd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const todayStr=()=>ymd(new Date());
+const DOW=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const DOWS=['ndz','pon','wt','śr','czw','pt','sob'];
+const MON=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+const MONN=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const fmtDay=s=>{const d=pYmd(s);return DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];};
+const relDay=s=>{const diff=Math.round((pYmd(s)-pYmd(todayStr()))/864e5);const l=diff===0?'dziś':diff===1?'jutro':diff===2?'pojutrze':null;return l?l+' ('+fmtDay(s)+')':fmtDay(s);};
+const toMin=t=>{const a=String(t).split(':');return (+a[0])*60+(+a[1]||0);};
+const fmtMin=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł';
+const fill=(tpl,v)=>String(tpl||'').replace(/\{(\w+)\}/g,(m,k)=>(k in v)?v[k]:m);
+const norm=s=>String(s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const fmtTs=ts=>{const d=new Date(ts);const s=ymd(d);const t=todayStr();const hm=pad(d.getHours())+':'+pad(d.getMinutes());if(s===t)return 'dziś '+hm;if(s===ymd(addDays(new Date(),-1)))return 'wczoraj '+hm;return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+hm;};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const PLAN_NAMES={99:'Start',149:'Pro',199:'Biznes'};
+const STATUSES=['Potwierdzona przez AI','Wymaga potwierdzenia','Zakończona'];
+const stClass=s=>s==='Potwierdzona przez AI'?'ok':s==='Wymaga potwierdzenia'?'wait':'done';
+function smsInfo(t){const len=[...t].length;const uni=/[^\u0000-\u007F]/.test(t);const seg=uni?(len<=70?1:Math.ceil(len/67)):(len<=160?1:Math.ceil(len/153));return {len,seg,uni};}
+
+/* ============ PROFILE BRANŻ ============ */
+const PROFILES={
+hydraulik:{label:'Hydraulik',icon:'🔧',needsAddress:true,place:'',company:'Hydro-Serwis Kowalski',owner:'Marek',start:'07:00',end:'17:00',sat:true,autoBook:true,
+ tpl:'Cześć! Tu {firma}. Aktualnie pracuję przy zleceniu i nie mogłem odebrać. W czym mogę pomóc i na kiedy szukasz terminu? – {imie}',
+ services:[
+  {name:'Naprawa syfonu / przeciek pod zlewem',price:180,duration:60,kw:'syfon, ciekn, kapie, przeciek, zlew'},
+  {name:'Udrażnianie rur i kanalizacji',price:250,duration:90,kw:'zapcha, zatka, kanaliz, odplyw, udrazn'},
+  {name:'Wymiana baterii',price:220,duration:60,kw:'bateri, kran, mieszacz'},
+  {name:'Montaż WC / umywalki',price:350,duration:120,kw:'wc, muszl, umywaln, toalet, sedes'},
+  {name:'Grzejnik / ogrzewanie',price:400,duration:120,kw:'grzejnik, ogrzew, kaloryfer, piec, termostat'}],
+ replies:['Cieknie syfon pod zlewem w kuchni, pilne, ul. Lipowa 14, pasuje jutro po 16:00','Zapchała się kanalizacja w łazience, ul. Polna 7/3, mogę dziś wieczorem','Dzień dobry, ile kosztuje wymiana baterii w łazience?','Nie działa ogrzewanie, grzejnik zimny, os. Zielone 5, może być w piątek rano']},
+mechanik:{label:'Mechanik',icon:'🚗',needsAddress:false,place:'w warsztacie',company:'Auto-Serwis Zieliński',owner:'Paweł',start:'08:00',end:'17:00',sat:true,autoBook:true,
+ tpl:'Cześć! Tu {firma}. Jestem pod autem i nie mogłem odebrać. Co dzieje się z samochodem i na kiedy szukasz terminu? – {imie}',
+ services:[
+  {name:'Wymiana oleju i filtrów',price:250,duration:60,kw:'olej, filtr, przeglad'},
+  {name:'Wymiana klocków hamulcowych',price:380,duration:90,kw:'klock, hamul, hamuj, pisk'},
+  {name:'Diagnostyka komputerowa',price:150,duration:45,kw:'diagnost, kontrolk, silnik, check engine'},
+  {name:'Wymiana opon / wulkanizacja',price:120,duration:45,kw:'opon, wulkaniz, kola'},
+  {name:'Akumulator / rozrusznik',price:300,duration:60,kw:'akumulator, rozrusznik, nie odpala, nie zapala'},
+  {name:'Wymiana rozrządu',price:1400,duration:300,kw:'rozrzad'}],
+ replies:['Kontrolka silnika się świeci, potrzebna diagnostyka, pasuje jutro rano','Auto hamuje z piskiem, wymiana klocków, może być w środę po 15:00','Ile kosztuje wymiana oleju i filtrów?','Nie odpala rano, pewnie akumulator, pilne, dziś']},
+fryzjer:{label:'Fryzjer / barber',icon:'✂️',needsAddress:false,place:'w salonie',company:'Barber Studio Kamil',owner:'Kamil',start:'09:00',end:'19:00',sat:true,autoBook:true,
+ tpl:'Cześć! Tu {firma}. Właśnie obsługuję klienta i nie mogłem odebrać. Na jaką usługę i kiedy chcesz się umówić? – {imie}',
+ services:[
+  {name:'Strzyżenie + broda',price:110,duration:60,kw:'komplet, combo, razem, przyciac brod, i brode'},
+  {name:'Strzyżenie damskie',price:120,duration:60,kw:'strzyzenie damsk, damsk, dla pani, loki'},
+  {name:'Strzyżenie męskie',price:70,duration:40,kw:'strzyz, strzyc, wlos, fade'},
+  {name:'Broda',price:50,duration:30,kw:'brod, zarost'},
+  {name:'Koloryzacja',price:280,duration:150,kw:'kolor, farb, balayage, rozjasn'}],
+ replies:['Chcę się ostrzyc i przyciąć brodę, jutro po 17:00','Strzyżenie męskie, może być w sobotę rano','Koloryzacja – ile to kosztuje? Chętnie w piątek wieczorem','Szukam terminu na strzyżenie damskie, pojutrze po 15']},
+ekipa:{label:'Ekipa remontowa',icon:'🧱',needsAddress:true,place:'',company:'Remonty Nowak & Synowie',owner:'Andrzej',start:'08:00',end:'16:00',sat:false,autoBook:true,
+ tpl:'Cześć! Tu {firma}. Jesteśmy na budowie i nie mogliśmy odebrać. Czego dotyczy remont i kiedy możemy umówić wycenę? – {imie}',
+ services:[
+  {name:'Wizyta i wycena',price:150,duration:60,kw:'wycen, ogledz, pomiar'},
+  {name:'Malowanie pokoju',price:900,duration:480,kw:'malow, pokoj, sciany'},
+  {name:'Gładzie / szpachlowanie',price:1200,duration:480,kw:'gladz, szpach'},
+  {name:'Układanie płytek',price:1800,duration:600,kw:'plytk, glazur, terakot, kafel'},
+  {name:'Montaż paneli podłogowych',price:1100,duration:360,kw:'panel, podlog'},
+  {name:'Remont łazienki',price:6500,duration:960,kw:'remont, lazienk, prysznic'}],
+ replies:['Chcę pomalować dwa pokoje, ul. Kwiatowa 8/12, wycena w piątek rano','Remont łazienki, płytki od zera, ul. Długa 3, szukam wyceny w środę po 16','Potrzebne gładzie w salonie, os. Słoneczne 21, ile to kosztuje?','Montaż paneli podłogowych 40 m2, ul. Leśna 9, może być jutro rano']}
+};
+PROFILES.hydraulik.confirmTpl=PROFILES.mechanik.confirmTpl=PROFILES.fryzjer.confirmTpl=PROFILES.ekipa.confirmTpl='Gotowe! {usluga}: {data} o {godzina}, {adres}. Do zobaczenia! {imie}, {firma}';
+const SAMPLE_CLIENTS=[['Marek Nowak','+48 601 234 567'],['Anna Wiśniewska','+48 502 118 904'],['Piotr Zieliński','+48 790 335 221'],['Katarzyna Lewandowska','+48 668 410 092'],['Tomasz Kamiński','+48 531 726 480'],['Ewa Wójcik','+48 884 013 557'],['Michał Dąbrowski','+48 515 902 336'],['Joanna Kozłowska','+48 727 664 190']].map(a=>({name:a[0],phone:a[1]}));
+
+/* ============ STAN + localStorage ============ */
+const LS_KEY='oddzwonbot_v1';
+let S=null;
+let conv=null;
+let simTimer=null;
+const U={view:'dash',bFilter:'upcoming',bDay:null,showJson:false};
+
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function nid(){S.seq=(S.seq||0)+1;return 'b'+Date.now().toString(36)+S.seq;}
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&o.settings&&o.services&&Array.isArray(o.bookings)){S=o;return;}}}catch(e){}
+  S=seed();save();
+}
+function wipeSim(){clearInterval(simTimer);simTimer=null;conv=null;}
+
+function seed(){
+  const rnd=mulberry32(20261129);
+  const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  S={v:1,seq:0,profile:'hydraulik',plan:149,roi:{missed:12,value:250,rate:35,firms:50,cost:30},settings:{},services:{},bookings:[],calls:[],clients:SAMPLE_CLIENTS.map(c=>({...c})),customReplies:{hydraulik:[],mechanik:[],fryzjer:[],ekipa:[]}};
+  Object.keys(PROFILES).forEach(p=>{const P=PROFILES[p];
+    S.settings[p]={company:P.company,owner:P.owner,start:P.start,end:P.end,sat:P.sat,autoBook:P.autoBook,tpl:P.tpl,confirmTpl:P.confirmTpl};
+    S.services[p]=P.services.map(s=>({...s}));
+  });
+  const notes=['','','','Klucz u sąsiada z góry','Zadzwonić 15 min przed dojazdem','','Klient prosi o fakturę','',''];
+  const urg=['Standardowa','Standardowa','Pilne','Niska'];
+  function addBooking(p,dateStr,svc,cl,createdAt,status,source,note,addr){
+    const w=workWindow(p,dateStr);if(!w)return null;
+    const len=Math.min(svc.duration,w.end-w.start);
+    for(let t=0;t<14;t++){
+      const slots=Math.max(1,Math.floor((w.end-w.start-len)/30)+1);
+      const s0=w.start+30*Math.floor(rnd()*slots);
+      if(isFree(p,dateStr,s0,len)){
+        const b={id:nid(),profile:p,date:dateStr,time:fmtMin(s0),client:cl.name,phone:cl.phone,service:svc.name,value:Math.round(svc.price*(0.92+rnd()*0.2)/10)*10,duration:svc.duration,status:status,note:note||'',address:addr||'',source:source,createdAt:createdAt,urgency:urg[Math.floor(rnd()*urg.length)]};
+        S.bookings.push(b);return b;
+      }
+    }
+    return null;
+  }
+  const streets=['ul. Lipowa 14','ul. Polna 7/3','ul. Kwiatowa 8/12','os. Zielone 5','ul. Długa 3','ul. Leśna 9','ul. Kopernika 21','ul. Słoneczna 4'];
+  Object.keys(PROFILES).forEach(p=>{
+    const P=PROFILES[p];const svcs=S.services[p];
+    for(let day=new Date(m0);day<=today;day=addDays(day,1)){
+      if(day.getDay()===0)continue;
+      let n=Math.floor(rnd()*3)+(rnd()<0.3?1:0);
+      for(let i=0;i<n;i++){
+        const hr=7+Math.floor(rnd()*11);const ts=new Date(day.getFullYear(),day.getMonth(),day.getDate(),hr,Math.floor(rnd()*60)).getTime();
+        if(ts>now.getTime())continue;
+        const cl=SAMPLE_CLIENTS[Math.floor(rnd()*SAMPLE_CLIENTS.length)];
+        const call={id:nid(),profile:p,ts:ts,name:cl.name,phone:cl.phone,smsSec:Math.round((rnd()<0.92?3.1+rnd()*1.8:5.1+rnd()*1.2)*10)/10,bookingId:null};
+        if(rnd()<0.5){
+          let bd=addDays(day,Math.floor(rnd()*4));if(bd.getDay()===0)bd=addDays(bd,1);
+          const svc=svcs[Math.floor(rnd()*svcs.length)];
+          const b=addBooking(p,ymd(bd),svc,cl,ts+60000,'Potwierdzona przez AI','bot',notes[Math.floor(rnd()*notes.length)],P.needsAddress?streets[Math.floor(rnd()*streets.length)]:P.place);
+          if(b){
+            const end=pYmd(b.date).getTime()+toMin(b.time)*60000;
+            if(end<now.getTime())b.status=rnd()<0.93?'Zakończona':'Potwierdzona przez AI';
+            else if(rnd()<0.2)b.status='Wymaga potwierdzenia';
+            call.bookingId=b.id;
+          }
+        }
+        S.calls.push(call);
+      }
+    }
+    for(let k=0;k<3;k++){
+      let bd=addDays(today,1+k+Math.floor(rnd()*2));if(bd.getDay()===0)bd=addDays(bd,1);
+      const cl=SAMPLE_CLIENTS[Math.floor(rnd()*SAMPLE_CLIENTS.length)];const svc=svcs[Math.floor(rnd()*svcs.length)];
+      const created=Math.max(m0,now.getTime()-(k+1)*5*3600e3);
+      const b=addBooking(p,ymd(bd),svc,cl,created,k===1?'Wymaga potwierdzenia':'Potwierdzona przez AI','bot',k===0?'Klient prosił o SMS z godziną przyjazdu':'',P.needsAddress?streets[Math.floor(rnd()*streets.length)]:P.place);
+      if(b)S.calls.push({id:nid(),profile:p,ts:created-60000,name:cl.name,phone:cl.phone,smsSec:Math.round((3.2+rnd()*1.5)*10)/10,bookingId:b.id});
+    }
+    const cl=SAMPLE_CLIENTS[Math.floor(rnd()*SAMPLE_CLIENTS.length)];
+    addBooking(p,ymd(addDays(today,1)),svcs[0],cl,now.getTime(),'Potwierdzona przez AI','ręczna','Stały klient – zlecenie dodane ręcznie',P.needsAddress?'ul. Ogrodowa 2':P.place);
+  });
+  S.calls.sort((a,b)=>a.ts-b.ts);
+  return S;
+}
+
+/* ============ KALENDARZ / SLOTY ============ */
+function workWindow(p,dateStr){
+  const st=S.settings[p];const dw=pYmd(dateStr).getDay();
+  if(dw===0)return null;if(dw===6&&!st.sat)return null;
+  const a=toMin(st.start),b=toMin(st.end);if(!(b>a))return null;
+  return {start:a,end:b};
+}
+function blockLen(p,b){const w=workWindow(p,b.date);const wl=w?w.end-w.start:480;return Math.min(b.duration||60,wl);}
+function isFree(p,date,s,len){
+  for(const b of S.bookings){
+    if(b.profile!==p||b.date!==date)continue;
+    const bs=toMin(b.time),bl=blockLen(p,b);
+    if(s<bs+bl&&bs<s+len)return false;
+  }
+  return true;
+}
+function findSlot(p,svc,pref,nb){
+  const dur=svc?svc.duration:60;
+  let day=pref&&pref.date?pYmd(pref.date):pYmd(todayStr());
+  const tday=pYmd(todayStr());if(day<tday)day=tday;
+  const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
+  for(let i=0;i<45;i++){
+    const ds=ymd(day);const w=workWindow(p,ds);
+    const skip=nb&&ds<nb.date;
+    if(w&&!skip){
+      const len=Math.min(dur,w.end-w.start);
+      let from=w.start,latest=w.end-len;const t=pref&&pref.time;
+      if(t){
+        if(t.k==='after'||t.k==='exact')from=Math.max(from,t.m);
+        else if(t.k==='before')latest=Math.min(latest,t.m-len);
+        else if(t.k==='morning')latest=Math.min(latest,11*60);
+        else if(t.k==='evening')from=Math.max(from,17*60);
+        else if(t.k==='afternoon')from=Math.max(from,13*60);
+      }
+      if(ds===todayStr())from=Math.max(from,Math.ceil((nowMin+45)/30)*30);
+      if(nb&&ds===nb.date)from=Math.max(from,nb.min);
+      for(let s=Math.ceil(from/30)*30;s<=latest;s+=30){if(isFree(p,ds,s,len))return {date:ds,time:fmtMin(s)};}
+    }
+    day=addDays(day,1);
+  }
+  return null;
+}
+
+/* ============ „AI”: EKSTRAKCJA DANYCH Z SMS ============ */
+function kws(s){return String(s.kw||'').split(',').map(k=>norm(k).trim()).filter(Boolean);}
+function svc(i){return S.services[S.profile][i];}
+function extract(text,c){
+  const o={};const n0=norm(text);
+  let n=n0;
+  // adres
+  const am=text.match(/\b(ul\.?|ulica|ulicy|al\.?|aleja|alei|os\.?|osiedle|osiedlu|pl\.?|plac)\s+([\p{L}.\- ]+?)\s+(\d+[a-zA-Z]?(?:\s*\/\s*\d+)?)/iu);
+  if(am){
+    const pr=norm(am[1]);const pre=pr.startsWith('ul')?'ul.':pr.startsWith('al')?'al.':pr.startsWith('os')?'os.':'pl.';
+    o.address=pre+' '+am[2].trim()+' '+am[3].replace(/\s+/g,'');
+    n=norm(text.replace(am[0],' '));
+  }else if(c&&c.awaiting==='address'&&/\d/.test(text)){
+    o.address=text.trim().replace(/^[,.\s]+|[,.\s]+$/g,'');
+  }
+  // usługa
+  let best=-1,bs=0;
+  S.services[S.profile].forEach((s,i)=>{let sc=0;kws(s).forEach(k=>{const hit=k.length<=3?new RegExp('\\b'+k+'\\b').test(n0):n0.includes(k);if(hit)sc+=k.length;});if(sc>bs){bs=sc;best=i;}});
+  if(best>=0)o.service=best;
+  // pilność
+  if(/pilne|pilnie|awari|natychmiast|zalew|leje sie|jak najszybciej|od razu|nie dziala|nie odpala|nie zapala|zepsul|plynie|ucieka|zaraz/.test(n0))o.urgency='Pilne';
+  else if(/bez pospiechu|kiedykolwiek|nie spieszy|elastycznie/.test(n0))o.urgency='Niska';
+  // data
+  const td=pYmd(todayStr());
+  if(/\b(dzis|dzisiaj|na dzis|jak najszybciej|od razu|natychmiast|teraz)\b/.test(n))o.date=ymd(td),o.dateLabel='dziś';
+  else if(/\bpojutrze\b/.test(n))o.date=ymd(addDays(td,2)),o.dateLabel='pojutrze';
+  else if(/\bjutro\b/.test(n))o.date=ymd(addDays(td,1)),o.dateLabel='jutro';
+  else{
+    const wd=[['niedziel',0],['poniedzial',1],['wtor',2],['srod',3],['czwart',4],['piat',5],['sobot',6]];
+    for(const w of wd){if(n.includes(w[0])){const diff=((w[1]-td.getDay())+7)%7||7;o.date=ymd(addDays(td,diff));o.dateLabel=DOW[w[1]];break;}}
+    if(!o.date){
+      const dm=n.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?(?![\d:])/);
+      if(dm){const dd=+dm[1],mm=+dm[2];if(dd>=1&&dd<=31&&mm>=1&&mm<=12){let y=td.getFullYear();let d=new Date(y,mm-1,dd);if(d<td)d=new Date(y+1,mm-1,dd);o.date=ymd(d);o.dateLabel=pad(dd)+'.'+pad(mm);}}
+    }
+  }
+  // godzina
+  let m;
+  const okH=h=>h>=5&&h<=22;
+  if((m=n.match(/\b(?:po godz\.?|od godz\.?|po godzinie|od godziny|po|od)\s*(\d{1,2})(?:[:.](\d{2}))?(?![\d])/))&&okH(+m[1]))o.time={k:'after',m:(+m[1])*60+(+m[2]||0)};
+  else if((m=n.match(/\bprzed\s*(\d{1,2})(?:[:.](\d{2}))?(?![\d])/))&&okH(+m[1]))o.time={k:'before',m:(+m[1])*60+(+m[2]||0)};
+  else if((m=n.match(/\b(?:o|okolo|ok\.?|godz\.?|godzinie|na)\s*(\d{1,2})(?:[:.](\d{2}))?(?![\d])/))&&okH(+m[1]))o.time={k:'exact',m:(+m[1])*60+(+m[2]||0)};
+  else if(/\b(rano|z rana|poranek|przed poludniem)\b/.test(n))o.time={k:'morning',m:8*60};
+  else if(/\b(po poludniu|popoludni\w*)\b/.test(n))o.time={k:'afternoon',m:13*60};
+  else if(/\bwieczor\w*/.test(n))o.time={k:'evening',m:17*60};
+  o.asksPrice=/(ile (to )?kosztuje|ile bedzie kosztowac|ile za|cena|koszt|wycen)/.test(n0);
+  o.yes=/\b(tak|ok|okej|pasuje|potwierdzam|zgoda|dobrze|jasne|super|moze byc|oczywiscie|zgadzam sie)\b/.test(n0);
+  o.no=/\b(nie|inny|inna|innym|inne|zmien)\b/.test(n0);
+  return o;
+}
+function mergeData(d,ex){
+  if(ex.service!==undefined)d.service=ex.service;
+  if(ex.urgency)d.urgency=ex.urgency;
+  if(ex.address)d.address=ex.address;
+  if(ex.date){d.date=ex.date;d.dateLabel=ex.dateLabel;}
+  if(ex.time)d.time=ex.time;
+  if(ex.asksPrice)d.asksPrice=true;
+}
+function prefText(d){
+  const parts=[];if(d.dateLabel)parts.push(d.dateLabel);
+  if(d.time){const t=d.time;parts.push(t.k==='after'?'po '+fmtMin(t.m):t.k==='before'?'przed '+fmtMin(t.m):t.k==='exact'?'o '+fmtMin(t.m):t.k==='morning'?'rano':t.k==='afternoon'?'po południu':'wieczorem');}
+  return parts.join(', ');
+}
+function intentOf(d){
+  if(d.urgency==='Pilne')return 'Pilne zgłoszenie / awaria';
+  if(d.date||d.time)return 'Rezerwacja terminu';
+  if(d.asksPrice)return 'Pytanie o wycenę';
+  if(d.service!=null)return 'Zapytanie o usługę';
+  return null;
+}
+
+/* ============ ROZMOWA BOTA ============ */
+function startSim(){
+  const sel=$('#simClient');let cl;
+  if(sel&&sel.value&&sel.value!=='rnd'&&S.clients[+sel.value])cl=S.clients[+sel.value];
+  else cl=S.clients[Math.floor(Math.random()*S.clients.length)];
+  if(!cl)cl={name:'Klient testowy',phone:'+48 500 000 000'};
+  clearInterval(simTimer);
+  const target=Math.round((3.2+Math.random()*1.7)*10)/10;
+  const call={id:nid(),profile:S.profile,ts:Date.now(),name:cl.name,phone:cl.phone,smsSec:target,bookingId:null};
+  S.calls.push(call);save();
+  conv={phase:'ringing',call:cl,callId:call.id,target:target,shown:0,messages:[],data:{},stage:'collecting',awaiting:null,proposal:null,nb:null,typing:false,bookingId:null};
+  const c=conv;
+  renderSim();
+  simTimer=setInterval(()=>{
+    c.shown=Math.min(c.target,c.shown+c.target/38);
+    const tv=$('#tVal'),tb=$('#tBar');
+    if(tv)tv.textContent=c.shown.toFixed(1).replace('.',',')+' s';
+    if(tb)tb.style.width=Math.min(100,c.shown/5*100)+'%';
+    if(c.shown>=c.target){
+      clearInterval(simTimer);simTimer=null;
+      if(conv!==c)return;
+      c.phase='live';
+      const st=S.settings[S.profile];
+      c.messages.push({from:'bot',text:fill(st.tpl,{firma:st.company,imie:st.owner}),ts:Date.now()});
+      renderSim();
+    }
+  },40);
+}
+function clientSend(text){
+  text=String(text||'').trim();if(!text)return;
+  const c=conv;
+  if(!c||c.phase!=='live'){toast('Najpierw kliknij „Symuluj nieodebrane połączenie”.');return;}
+  if(c.typing)return;
+  c.messages.push({from:'client',text:text,ts:Date.now()});
+  const ex=extract(text,c);
+  c.typing=true;renderSim(true);
+  setTimeout(()=>{
+    if(conv!==c)return;
+    botRespond(c,ex);c.typing=false;renderSim();
+  },600+Math.random()*400);
+}
+function botRespond(c,ex){
+  const d=c.data,p=S.profile,st=S.settings[p],prof=PROFILES[p];
+  const say=t=>c.messages.push({from:'bot',text:t,ts:Date.now()});
+  const hasNew=!!(ex.date||ex.time);
+  if(c.stage==='booked'){
+    const b=S.bookings.find(x=>x.id===c.bookingId);
+    if(b&&ex.yes&&!ex.no&&b.status==='Wymaga potwierdzenia'){b.status='Potwierdzona przez AI';save();say('Dziękuję za potwierdzenie! Wizyta jest wpisana na '+b.date.split('-').reverse().join('.')+' o '+b.time+'. – '+st.owner);}
+    else say('Termin jest już zapisany'+(b?' ('+fmtDay(b.date)+', '+b.time+')':'')+'. Jeśli coś się zmieni, napisz tutaj lub zadzwoń. – '+st.owner);
+    return;
+  }
+  if(c.stage==='proposed'){
+    if(ex.yes&&!ex.no&&!hasNew){finalizeBooking(c,st.autoBook?'Potwierdzona przez AI':'Wymaga potwierdzenia',true);return;}
+    if(hasNew){mergeData(d,ex);c.nb=null;}
+    else if(ex.no){c.nb={date:c.proposal.date,min:toMin(c.proposal.time)+30};}
+    else{say('Czy termin '+relDay(c.proposal.date)+' o '+c.proposal.time+' Ci pasuje? Odpisz TAK albo podaj inny dzień i godzinę.');return;}
+    propose(c,say,'Jasne, szukam innego terminu.');return;
+  }
+  mergeData(d,ex);
+  const names=S.services[p].slice(0,3).map(s=>s.name.toLowerCase()).join(', ');
+  if(d.service==null){
+    c.awaiting='service';
+    say(c.askedService?'Nie jestem pewien, o którą usługę chodzi. Wybierz proszę: '+S.services[p].map(s=>s.name).join(', ')+'.':'Dzięki za wiadomość! Jakiej usługi dotyczy zgłoszenie? Np.: '+names+'.');
+    c.askedService=true;return;
+  }
+  const s=svc(d.service);
+  let pre='';
+  if(ex.asksPrice&&s.price)pre='Orientacyjnie: '+s.name+' – ok. '+s.price+' zł (ok. '+s.duration+' min), dokładną cenę potwierdzę na miejscu. ';
+  if(prof.needsAddress&&!d.address){
+    c.awaiting='address';
+    say(pre+(pre?'':'Mam: '+s.name+'. ')+'Podaj proszę adres (ulica i numer), żebym wiedział, gdzie dojechać.');return;
+  }
+  if(!prof.needsAddress&&!d.address)d.address=prof.place;
+  if(!d.date&&!d.time&&d.urgency!=='Pilne'){
+    c.awaiting='date';
+    say(pre+'Zapisane: '+s.name+(prof.needsAddress?', '+d.address:'')+'. Na kiedy szukasz terminu? (np. „jutro po 16:00”)');return;
+  }
+  propose(c,say,pre+'Dziękuję, mam komplet danych.');
+}
+function propose(c,say,intro){
+  const d=c.data,s=svc(d.service);
+  const slot=findSlot(S.profile,s,{date:d.date||null,time:d.time||null},c.nb||null);
+  if(!slot){c.proposal=null;say('Niestety w najbliższych tygodniach nie mam wolnych terminów. Oddzwonię do Ciebie osobiście.');return;}
+  c.proposal=slot;c.stage='proposed';c.awaiting=null;
+  say(intro+(d.urgency==='Pilne'?' Oznaczam zgłoszenie jako pilne.':'')+' Mam wolny termin: '+relDay(slot.date)+' o '+slot.time+'.'+(s.price?' Orientacyjny koszt: ok. '+s.price+' zł.':'')+' Pasuje? Odpisz TAK, a wpiszę wizytę do kalendarza.');
+}
+function finalizeBooking(c,status,viaClient){
+  const d=c.data,p=S.profile,st=S.settings[p],prof=PROFILES[p],s=svc(d.service);
+  let slot=c.proposal||findSlot(p,s,{date:d.date||null,time:d.time||null},null);
+  if(!slot){toast('Brak wolnego terminu w kalendarzu.');return false;}
+  const addr=d.address||(prof.needsAddress?'':prof.place);
+  const b={id:nid(),profile:p,date:slot.date,time:slot.time,client:c.call.name,phone:c.call.phone,service:s.name,value:s.price,duration:s.duration,status:status,note:'',address:addr,source:'bot',createdAt:Date.now(),urgency:d.urgency||'Standardowa'};
+  S.bookings.push(b);
+  const call=S.calls.find(x=>x.id===c.callId);if(call)call.bookingId=b.id;
+  c.stage='booked';c.bookingId=b.id;c.proposal=slot;c.awaiting=null;save();
+  let txt=fill(st.confirmTpl,{firma:st.company,imie:st.owner,usluga:s.name,data:fmtDay(slot.date),godzina:slot.time,adres:addr||prof.place||'u nas'});
+  if(status==='Wymaga potwierdzenia')txt+=' Odpisz TAK, jeśli termin Ci pasuje.';
+  c.messages.push({from:'bot',text:txt,ts:Date.now()});
+  toast('Dodano do kalendarza: '+fmtDay(slot.date)+', '+slot.time+' · SMS z potwierdzeniem wysłany');
+  return true;
+}
+function simBook(){
+  const c=conv;
+  if(!c||c.phase!=='live'){toast('Najpierw zasymuluj nieodebrane połączenie.');return;}
+  if(c.stage==='booked'){toast('To zlecenie jest już w kalendarzu.');return;}
+  const d=c.data,prof=PROFILES[S.profile];
+  if(d.service==null){toast('Brakuje usługi – odpisz jako klient, czego dotyczy zgłoszenie.');return;}
+  if(prof.needsAddress&&!d.address){toast('Brakuje adresu klienta.');return;}
+  if(!c.proposal&&!d.date&&!d.time&&d.urgency!=='Pilne'){toast('Brakuje terminu – dopytaj klienta „na kiedy?”.');return;}
+  const ok=finalizeBooking(c,'Wymaga potwierdzenia',false);
+  if(ok)renderSim();
+}
+
+/* ============ WIDOKI ============ */
+const NAV=[['dash','📊','Kokpit','Kokpit'],['sim','💬','Symulator','Symulator'],['book','📅','Rezerwacje','Wizyty'],['conf','⚙️','Ustawienia bota','Bot'],['roi','💰','Kalkulator ROI','ROI'],['prod','🚀','Jak wdrożyć','Wdrożenie']];
+function renderChrome(){
+  const pl=PLAN_NAMES[S.plan]||'';
+  $('#side').innerHTML='<div class="logo"><i>📲</i>OddzwonBot</div>'+NAV.map(n=>'<button class="nav'+(U.view===n[0]?' on':'')+'" data-act="nav" data-v="'+n[0]+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join('')+'<div class="sp"></div><div class="planbox" data-act="nav" data-v="roi"><small>Twój plan</small><b>'+pl+' · '+S.plan+' zł/mies.</b><small>kliknij, aby zmienić</small></div><button class="ghost" data-act="reset">↺ Przywróć dane przykładowe</button>';
+  $('#top').innerHTML='<div class="mlogo">📲 OddzwonBot</div><span class="hide-m hint">Profil firmy:</span><select id="profSel" data-act-change="profile">'+Object.keys(PROFILES).map(k=>'<option value="'+k+'"'+(S.profile===k?' selected':'')+'>'+PROFILES[k].icon+' '+PROFILES[k].label+'</option>').join('')+'</select><button class="btn sm" data-act="reset" title="Przywróć dane przykładowe">↺</button>';
+  $('#tabbar').innerHTML=NAV.map(n=>'<button class="'+(U.view===n[0]?'on':'')+'" data-act="nav" data-v="'+n[0]+'"><span>'+n[1]+'</span>'+n[3]+'</button>').join('');
+}
+function render(){
+  renderChrome();
+  const f={dash:viewDash,sim:viewSim,book:viewBook,conf:viewConf,roi:viewRoi,prod:viewProd}[U.view]||viewDash;
+  $('#view').innerHTML=f();
+  if(U.view==='sim'){const th=$('#thread');if(th)th.scrollTop=th.scrollHeight;}
+}
+function renderSim(keepFocus){
+  if(U.view!=='sim')return;
+  const ids=['simInput','newReply','newCName','newCPhone','simClient'];
+  const saved={};ids.forEach(i=>{const e=$('#'+i);if(e)saved[i]=e.value;});
+  const act=document.activeElement&&document.activeElement.id;
+  $('#view').innerHTML=viewSim();
+  ids.forEach(i=>{const e=$('#'+i);if(e&&saved[i]!==undefined)e.value=saved[i];});
+  if(act&&$('#'+act)&&(act==='simInput'||keepFocus)){const e=$('#simInput');if(e&&(act==='simInput'))e.focus();}
+  const th=$('#thread');if(th)th.scrollTop=th.scrollHeight;
+}
+function monthRange(){const n=new Date();return [new Date(n.getFullYear(),n.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()];}
+function kpi(icon,label,val,sub,cls){return '<div class="kpi '+(cls||'')+'"><div class="l"><span>'+icon+'</span>'+label+'</div><div class="v">'+val+'</div><div class="s">'+sub+'</div></div>';}
+
+function viewDash(){
+  const p=S.profile,P=PROFILES[p],st=S.settings[p];
+  const [m0,m1]=monthRange();
+  const calls=S.calls.filter(c=>c.profile===p&&c.ts>=m0&&c.ts<m1);
+  const sms5=calls.filter(c=>c.smsSec<=5).length;
+  const avgSms=calls.length?calls.reduce((a,c)=>a+c.smsSec,0)/calls.length:0;
+  const bot=S.bookings.filter(b=>b.profile===p&&b.source==='bot'&&b.createdAt>=m0&&b.createdAt<m1);
+  const rev=bot.reduce((a,b)=>a+(+b.value||0),0);
+  const plan=S.plan;const roi=plan?(rev-plan)/plan*100:0;
+  const now=new Date();
+  const days=[];for(let i=13;i>=0;i--){const d=addDays(now,-i);const s=ymd(d);const cs=S.calls.filter(c=>c.profile===p&&ymd(new Date(c.ts))===s);days.push({d:d,missed:cs.length,booked:cs.filter(c=>c.bookingId).length});}
+  const mx=Math.max(1,...days.map(x=>x.missed));
+  const chart=days.map(x=>'<div class="col"><div class="bars"><i class="m" style="height:'+(x.missed/mx*100)+'%" title="Nieodebrane: '+x.missed+'"></i><i class="g" style="height:'+(x.booked/mx*100)+'%" title="Umówione: '+x.booked+'"></i></div><span>'+x.d.getDate()+'</span></div>').join('');
+  const slots=[];let nb=null;
+  for(let i=0;i<4;i++){const s=findSlot(p,S.services[p][0],{},nb);if(!s)break;slots.push(s);nb={date:s.date,min:toMin(s.time)+30};}
+  const recent=S.calls.filter(c=>c.profile===p).slice(-8).reverse();
+  const rows=recent.map(c=>{const b=c.bookingId?S.bookings.find(x=>x.id===c.bookingId):null;return '<tr><td>'+fmtTs(c.ts)+'</td><td><b>'+esc(c.name)+'</b><div class="hint">'+esc(c.phone)+'</div></td><td>'+String(c.smsSec).replace('.',',')+' s '+(c.smsSec<=5?'<span class="tag ok">≤5 s</span>':'<span class="tag wait">>5 s</span>')+'</td><td>'+(b?'<span class="tag '+stClass(b.status)+'">Umówiony</span> <span class="hint">'+b.date.split('-').reverse().slice(0,2).join('.')+' '+b.time+' · '+zl(b.value)+'</span>':'<span class="tag">Brak rezerwacji</span>')+'</td></tr>';}).join('');
+  return '<div class="hero"><h1>Cześć, '+esc(st.owner)+'! 👋</h1><p>W tym miesiącu ('+MONN[now.getMonth()]+') bot odzyskał dla Ciebie <b>'+zl(rev)+'</b> z '+bot.length+' zleceń, które inaczej poszłyby do konkurencji.</p></div>'
+  +'<div class="chips">'+Object.keys(PROFILES).map(k=>'<button class="chip'+(k===p?' on':'')+'" data-act="profile" data-p="'+k+'">'+PROFILES[k].icon+' '+PROFILES[k].label+'</button>').join('')+'</div>'
+  +'<div class="kpis">'
+  +kpi('📵','Nieodebrane w tym mies.',calls.length,'połączeń bez odpowiedzi')
+  +kpi('⚡','SMS w ≤5 s',sms5,calls.length?Math.round(sms5/calls.length*100)+'% w limicie · śr. '+avgSms.toFixed(1).replace('.',',')+' s':'brak danych')
+  +kpi('📅','Umówione wizyty (SMS/AI)',bot.length,calls.length?Math.round(bot.length/calls.length*100)+'% nieodebranych → wizyta':'—')
+  +kpi('💵','Odzyskany przychód',zl(rev),bot.length?'śr. '+zl(rev/bot.length)+' / zlecenie':'—','money')
+  +kpi('📈','ROI vs abonament',(roi>=0?'+':'')+Math.round(roi)+'%','abonament '+plan+' zł → zwrot '+(plan?(rev/plan).toFixed(1).replace('.',','):'0')+'×','money')
+  +'</div>'
+  +'<div class="grid g2"><div class="card"><h2>Ostatnie 14 dni</h2><div class="chart">'+chart+'</div><div class="legend"><span><b style="background:#cbd5e1"></b>Nieodebrane</span><span><b style="background:#22c55e"></b>Zamienione w wizytę</span></div></div>'
+  +'<div class="card"><h2>'+P.icon+' '+P.label+': usługi i najbliższe terminy</h2><table><tbody>'+S.services[p].slice(0,5).map(s=>'<tr><td>'+esc(s.name)+'</td><td style="text-align:right"><b>'+zl(s.price)+'</b></td><td class="hint" style="text-align:right">'+s.duration+' min</td></tr>').join('')+'</tbody></table><h3 style="margin-top:12px">Najbliższe wolne okna</h3><div class="row">'+(slots.length?slots.map(s=>'<span class="tag blue">'+relDay(s.date).split(' (')[0].replace(/^\w/,c=>c.toUpperCase())+' '+s.time+'</span>').join(''):'<span class="hint">brak wolnych terminów</span>')+'</div></div></div>'
+  +'<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Ostatnie nieodebrane połączenia</h2><button class="btn primary sm" data-act="nav" data-v="sim">▶ Zasymuluj kolejne</button></div>'
+  +(rows?'<div style="overflow:auto"><table><thead><tr><th>Kiedy</th><th>Klient</th><th>Reakcja bota</th><th>Wynik</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Brak połączeń. Uruchom symulator, aby zobaczyć pierwsze odzyskane zlecenie.</div>')+'</div>';
+}
+
+function replyList(){
+  const p=S.profile;const out=[];
+  PROFILES[p].replies.forEach((t,i)=>out.push({k:'b:'+i,t:t,custom:false}));
+  (S.customReplies[p]||[]).forEach((t,i)=>out.push({k:'c:'+i,t:t,custom:true,i:i}));
+  out.push({k:'y',t:'Tak, pasuje',custom:false});
+  out.push({k:'n',t:'Nie pasuje, może pojutrze rano',custom:false});
+  return out;
+}
+function aiPanel(c){
+  const d=c?c.data:{};const prof=PROFILES[S.profile];
+  const s=d.service!=null?svc(d.service):null;
+  const intent=intentOf(d);
+  const pref=prefText(d);
+  const term=c&&c.proposal?relDay(c.proposal.date)+' o '+c.proposal.time:(pref||null);
+  const val=s&&s.price?'ok. '+zl(s.price):null;
+  const loc=d.address?d.address:(!prof.needsAddress?(prof.place?'Brak dojazdu – '+prof.place:null):null);
+  const row=(k,v,extra)=>'<div class="ai-row"><div class="k">'+k+'</div><div class="val'+(extra||'')+'">'+(v?v:'<span class="miss-v">— nie rozpoznano</span>')+'</div></div>';
+  const uc=d.urgency==='Pilne'?'red':d.urgency==='Niska'?'':'wait';
+  const need=[s!=null,!!loc,!!term].filter(Boolean).length+1;
+  const json={klient:c?{imie:c.call.name,telefon:c.call.phone}:null,intencja:intent,usluga:s?s.name:null,pilnosc:d.urgency||null,lokalizacja:loc||null,preferencja_klienta:pref||null,zaproponowany_termin:c&&c.proposal?c.proposal.date+' '+c.proposal.time:null,szac_wartosc_zl:s?s.price:null,status:c?c.stage==='booked'?'zarezerwowane':c.stage==='proposed'?'czeka_na_potwierdzenie':'zbieranie_danych':null};
+  return '<div class="card"><h2>🤖 Asystent AI – ekstrakcja danych na żywo</h2>'
+  +row('Intencja',intent?'<span class="tag blue">'+intent+'</span>':null)
+  +row('Usługa',s?'<b>'+esc(s.name)+'</b> <span class="hint">('+s.duration+' min)</span>':null)
+  +row('Pilność',d.urgency?'<span class="tag '+uc+'">'+d.urgency+'</span>':null)
+  +row('Adres / lokalizacja',loc?esc(loc):null)
+  +row('Termin',term?'<b>'+esc(term)+'</b>':null)
+  +row('Szac. wartość',val?'<b style="color:var(--green)">'+val+'</b>':null)
+  +'<div class="hint" style="margin-top:6px">Kompletność danych: '+need+'/4 (usługa · lokalizacja · termin · kontakt)</div><div class="prog"><i style="width:'+need*25+'%"></i></div>'
+  +'<div class="row" style="margin-top:10px"><button class="btn green" data-act="sim-book">📅 Dodaj do kalendarza</button><button class="btn sm" data-act="toggle-json">'+(U.showJson?'Ukryj':'Pokaż')+' JSON</button></div>'
+  +'<div class="hint" style="margin-top:6px">Po wpisaniu „TAK” przez klienta bot dodaje wizytę automatycznie. Przycisk dodaje ją od razu, ze statusem „Wymaga potwierdzenia”.</div>'
+  +(U.showJson?'<pre>'+esc(JSON.stringify(json,null,2))+'</pre>':'')+'</div>';
+}
+function viewSim(){
+  const p=S.profile,P=PROFILES[p],st=S.settings[p],c=conv;
+  let thread='';
+  if(!c)thread='<div class="empty">Kliknij „Symuluj nieodebrane połączenie”, a zobaczysz rozmowę tak, jak widzi ją klient.</div>';
+  else{
+    thread='<div class="sys miss">📞 Nieodebrane połączenie od '+esc(c.call.name)+'<br>'+esc(c.call.phone)+'</div>';
+    if(c.phase==='ringing')thread+='<div class="sys">Bot przygotowuje SMS…</div>';
+    c.messages.forEach(m=>{const d=new Date(m.ts);thread+='<div class="b '+m.from+'">'+esc(m.text)+'<small>'+pad(d.getHours())+':'+pad(d.getMinutes())+(m.from==='bot'?' · '+esc(st.company):'')+'</small></div>';});
+    if(c.typing)thread+='<div class="b bot typing"><i></i><i></i><i></i></div>';
+  }
+  const timerShown=c?(c.phase==='ringing'?c.shown:c.target):0;
+  const ok=c&&c.phase==='live'&&c.target<=5;
+  const qr=replyList().map(r=>'<span class="chip" data-act="qr" data-k="'+r.k+'">'+esc(r.t)+(r.custom?' <span class="x" data-act="qr-del" data-i="'+r.i+'" title="Usuń">✕</span>':'')+'</span>').join('');
+  const ctrl='<div class="card" style="margin-bottom:16px"><div class="row"><select id="simClient" class="f" style="max-width:260px;width:auto;border:1px solid #cdd5e3;border-radius:10px;padding:10px"><option value="rnd">🎲 Losowy klient</option>'+S.clients.map((x,i)=>'<option value="'+i+'">'+esc(x.name)+' · '+esc(x.phone)+'</option>').join('')+'</select><button class="btn primary big" data-act="sim-start">📵 Symuluj nieodebrane połączenie</button>'+(c?'<button class="btn" data-act="sim-reset">Wyczyść</button>':'')+'</div></div>';
+  const timer='<div class="card" style="margin-bottom:16px"><h2>⏱ Czas reakcji bota</h2><div class="timer"><div class="big" id="tVal">'+(c?timerShown.toFixed(1).replace('.',',')+' s':'– s')+'</div><div style="flex:1"><div class="bar"><i id="tBar" style="width:'+Math.min(100,timerShown/5*100)+'%"></i></div><div class="hint" style="margin-top:5px">'+(c?(c.phase==='ringing'?'Bot wysyła SMS…':(ok?'✅ SMS wysłany w '+String(c.target).replace('.',',')+' s – w limicie 5 s':'SMS wysłany w '+String(c.target).replace('.',',')+' s')):'Cel: SMS do klienta w maks. 5 sekund od nieodebranego połączenia')+'</div></div></div></div>';
+  const addcard='<div class="card" style="margin-top:16px"><h3>➕ Własne scenariusze</h3><div class="field"><label for="newReply">Nowa szybka odpowiedź klienta (dla: '+P.label+')</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="newReply" placeholder="np. Przecieka dach, ul. Długa 5, jutro rano"><button class="btn" data-act="qr-add">Dodaj</button></div></div><div class="field" style="margin-bottom:0"><label>Nowy klient testowy</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="newCName" placeholder="Imię i nazwisko"><input type="text" id="newCPhone" placeholder="+48 …"><button class="btn" data-act="client-add">Dodaj</button></div></div></div>';
+  return '<h1>Symulator: nieodebrane → SMS → rezerwacja</h1><p class="sub">Profil: <b>'+P.icon+' '+esc(st.company)+'</b>. Wpisz wiadomość jako klient albo kliknij gotową odpowiedź.</p>'+ctrl
+  +'<div class="grid g2" style="align-items:start"><div><div class="phone"><div class="ph-head">Wiadomości<b>'+esc(st.company)+'</b></div><div class="thread" id="thread">'+thread+'</div><div class="ph-in"><input type="text" id="simInput" placeholder="Napisz jako klient…" autocomplete="off"><button data-act="sim-send">Wyślij</button></div></div>'
+  +'<div class="qr">'+qr+'</div>'+addcard+'</div><div>'+timer+aiPanel(c)+'</div></div>';
+}
+
+function viewBook(){
+  const p=S.profile,t=todayStr();
+  const all=S.bookings.filter(b=>b.profile===p);
+  const cnt={upcoming:all.filter(b=>b.status!=='Zakończona'&&b.date>=t).length,confirm:all.filter(b=>b.status==='Wymaga potwierdzenia').length,done:all.filter(b=>b.status==='Zakończona').length,all:all.length};
+  let list=all.filter(b=>U.bFilter==='upcoming'?(b.status!=='Zakończona'&&b.date>=t):U.bFilter==='confirm'?b.status==='Wymaga potwierdzenia':U.bFilter==='done'?b.status==='Zakończona':true);
+  if(U.bDay)list=list.filter(b=>b.date===U.bDay);
+  list.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const week=[];for(let i=0;i<7;i++){const d=addDays(new Date(),i);const s=ymd(d);const n=all.filter(b=>b.date===s&&b.status!=='Zakończona').length;week.push('<div class="wd'+(U.bDay===s?' on':'')+'" data-act="bk-day" data-d="'+s+'">'+DOWS[d.getDay()]+'<b>'+d.getDate()+'</b><span class="n'+(n?'':' z')+'">'+n+'</span></div>');}
+  let html='',last='';
+  list.forEach(b=>{
+    if(b.date!==last){last=b.date;html+='<div class="dayh">'+fmtDay(b.date)+(b.date===t?' · dziś':'')+(b.date<t&&b.status!=='Zakończona'?' · <span class="tag red">do zamknięcia</span>':'')+'</div>';}
+    html+='<div class="bk '+stClass(b.status)+'"><div class="bk-time"><b>'+b.time+'</b><small>'+(b.duration||60)+' min</small></div><div><div class="bk-t">'+esc(b.service)+' '+(b.source==='bot'?'<span class="tag blue">🤖 SMS/AI</span>':'<span class="tag">✍️ ręczne</span>')+(b.urgency==='Pilne'?' <span class="tag red">pilne</span>':'')+'</div><div class="bk-s">'+esc(b.client)+' · <a href="tel:'+esc(b.phone.replace(/\s/g,''))+'">'+esc(b.phone)+'</a>'+(b.address?' · '+esc(b.address):'')+'</div>'+(b.note?'<div class="bk-note">📝 '+esc(b.note)+'</div>':'')+'</div><div class="bk-side"><div class="bk-val">'+zl(b.value||0)+'</div><select data-bkstatus="'+b.id+'">'+STATUSES.map(s=>'<option'+(s===b.status?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn sm" data-act="bk-edit" data-id="'+b.id+'">✏️ Edytuj / notatka</button></div></div>';
+  });
+  const chip=(k,l)=>'<button class="chip'+(U.bFilter===k?' on':'')+'" data-act="bk-filter" data-f="'+k+'">'+l+' ('+cnt[k]+')</button>';
+  return '<div class="row" style="justify-content:space-between"><div><h1>Rezerwacje i zgłoszenia</h1><p class="sub">'+PROFILES[p].icon+' '+esc(S.settings[p].company)+'</p></div><button class="btn primary" data-act="bk-add">➕ Dodaj zlecenie</button></div>'
+  +'<div class="week">'+week.join('')+'</div>'
+  +'<div class="chips">'+chip('upcoming','Nadchodzące')+chip('confirm','Wymagają potwierdzenia')+chip('done','Zakończone')+chip('all','Wszystkie')+(U.bDay?'<button class="chip" data-act="bk-day" data-d="'+U.bDay+'">Dzień: '+U.bDay.split('-').reverse().slice(0,2).join('.')+' ✕</button>':'')+'</div>'
+  +(html||'<div class="card empty">Brak wizyt w tym widoku. Dodaj zlecenie ręcznie albo zasymuluj rozmowę z klientem.</div>');
+}
+function bookingModal(id){
+  const p=S.profile;const b=id?S.bookings.find(x=>x.id===id):null;
+  const v=b||{client:'',phone:'',service:'',date:ymd(addDays(new Date(),1)),time:'10:00',value:'',duration:60,status:'Potwierdzona przez AI',address:'',note:''};
+  if(!b)v.status='Wymaga potwierdzenia';
+  $('#modal').innerHTML='<div class="ov" data-act="modal-bg"><div class="dlg"><h2>'+(b?'Edytuj zlecenie':'Nowe zlecenie')+'</h2><div class="two"><div class="field"><label>Klient</label><input type="text" id="m-client" value="'+esc(v.client)+'"></div><div class="field"><label>Telefon</label><input type="text" id="m-phone" value="'+esc(v.phone)+'"></div></div><div class="field"><label>Usługa</label><input type="text" id="m-service" list="svcList" value="'+esc(v.service)+'"><datalist id="svcList">'+S.services[p].map(s=>'<option value="'+esc(s.name)+'">').join('')+'</datalist></div><div class="two"><div class="field"><label>Data</label><input type="date" id="m-date" value="'+v.date+'"></div><div class="field"><label>Godzina</label><input type="time" id="m-time" value="'+v.time+'"></div></div><div class="two"><div class="field"><label>Wartość (zł)</label><input type="number" id="m-value" min="0" value="'+esc(v.value)+'"></div><div class="field"><label>Czas (min)</label><input type="number" id="m-dur" min="15" step="15" value="'+(v.duration||60)+'"></div></div><div class="field"><label>Status</label><select id="m-status" class="f">'+STATUSES.map(s=>'<option'+(s===v.status?' selected':'')+'>'+s+'</option>').join('')+'</select></div><div class="field"><label>Adres</label><input type="text" id="m-addr" value="'+esc(v.address)+'"></div><div class="field"><label>Notatka</label><textarea id="m-note">'+esc(v.note)+'</textarea></div><div class="row" style="justify-content:space-between"><div>'+(b?'<button class="btn danger" data-act="bk-del" data-id="'+b.id+'">🗑 Usuń</button>':'')+'</div><div class="row"><button class="btn" data-act="modal-close">Anuluj</button><button class="btn primary" data-act="bk-save" data-id="'+(b?b.id:'')+'">Zapisz</button></div></div></div></div>';
+}
+
+function viewConf(){
+  const p=S.profile,P=PROFILES[p],st=S.settings[p];
+  const prev=fill(st.tpl,{firma:st.company,imie:st.owner});const info=smsInfo(prev);
+  const rows=S.services[p].map((s,i)=>'<tr><td><input type="text" data-svc="'+i+':name" value="'+esc(s.name)+'"></td><td style="width:90px"><input type="number" min="0" data-svc="'+i+':price" value="'+s.price+'"></td><td style="width:80px"><input type="number" min="15" step="15" data-svc="'+i+':duration" value="'+s.duration+'"></td><td><input type="text" data-svc="'+i+':kw" value="'+esc(s.kw)+'"></td><td style="width:44px"><button class="btn sm danger" data-act="svc-del" data-i="'+i+'">✕</button></td></tr>').join('');
+  return '<h1>Ustawienia bota</h1><p class="sub">Profil: '+P.icon+' '+P.label+'. Zmiany zapisują się automatycznie w przeglądarce.</p>'
+  +'<div class="grid g2" style="align-items:start"><div class="card"><h2>Firma i godziny pracy</h2><div class="two"><div class="field"><label>Nazwa firmy ({firma})</label><input type="text" data-setting="company" value="'+esc(st.company)+'"></div><div class="field"><label>Imię fachowca ({imie})</label><input type="text" data-setting="owner" value="'+esc(st.owner)+'"></div></div><div class="two"><div class="field"><label>Start pracy</label><input type="time" data-setting="start" value="'+st.start+'"></div><div class="field"><label>Koniec pracy</label><input type="time" data-setting="end" value="'+st.end+'"></div></div>'
+  +'<div class="field"><label><input type="checkbox" data-setting="sat"'+(st.sat?' checked':'')+'> Pracuję w soboty</label></div><div class="field"><label><input type="checkbox" data-setting="autoBook"'+(st.autoBook?' checked':'')+'> Wpisuj do kalendarza automatycznie po potwierdzeniu klienta</label><div class="hint">Wyłączone: wizyta trafia do kalendarza jako „Wymaga potwierdzenia”.</div></div>'
+  +'<div class="field"><label>Pierwszy SMS (po nieodebranym połączeniu)</label><textarea data-setting="tpl">'+esc(st.tpl)+'</textarea><div class="hint">Zmienne: {firma}, {imie}. <span id="smsLen">'+info.len+' znaków · '+info.seg+' SMS'+(info.uni?' (polskie znaki = krótsze segmenty: 70 zn.)':'')+'</span></div></div>'
+  +'<div class="field"><label>SMS z potwierdzeniem wizyty</label><textarea data-setting="confirmTpl">'+esc(st.confirmTpl)+'</textarea><div class="hint">Zmienne: {firma}, {imie}, {usluga}, {data}, {godzina}, {adres}</div></div><button class="btn" data-act="tpl-reset">Przywróć domyślne SMS-y</button></div>'
+  +'<div class="card"><h2>Podgląd pierwszego SMS-a</h2><div class="phone" style="max-width:300px"><div class="ph-head">Wiadomości<b id="pvName">'+esc(st.company)+'</b></div><div class="thread" style="height:230px"><div class="sys miss">📞 Nieodebrane połączenie</div><div class="b bot" id="pvText">'+esc(prev)+'</div></div></div></div></div>'
+  +'<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cennik i czas usług</h2><button class="btn primary sm" data-act="svc-add">➕ Dodaj usługę</button></div><p class="hint">AI używa tej listy, żeby rozpoznać usługę, oszacować wartość zlecenia i dobrać wolne okno w kalendarzu. Słowa kluczowe wpisuj po przecinku, najlepiej same rdzenie, np. „ciekn, syfon”.</p><div style="overflow:auto"><table><thead><tr><th>Usługa</th><th>Cena (zł)</th><th>Czas (min)</th><th>Słowa kluczowe</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+
+function roiCalc(){
+  const r=S.roi,cost=S.plan;
+  const mm=r.missed*52/12,jobs=mm*r.rate/100,rev=jobs*r.value,net=rev-cost;
+  return {mm:mm,jobs:jobs,rev:rev,cost:cost,net:net,roi:cost?net/cost*100:0,mult:cost?rev/cost:0,be:r.value?cost/r.value:0,days:rev>0?Math.min(99,30*cost/rev):null,year:net*12,lost:mm*r.value};
+}
+function roiOut(){
+  const o=roiCalc();
+  const f=n=>n.toFixed(1).replace('.',',');
+  return '<div class="small" style="color:#bbf7d0;font-size:13px">Zwrot z inwestycji</div><div class="huge">'+(o.roi>=0?'+':'')+Math.round(o.roi)+'%</div><div style="margin-bottom:10px;color:#bbf7d0">Każda złotówka abonamentu wraca '+f(o.mult)+' razy</div>'
+  +'<div class="ln"><span>Nieodebrane / miesiąc</span><b>'+f(o.mm)+'</b></div><div class="ln"><span>Zleceń odzyskanych dzięki botowi</span><b>'+f(o.jobs)+' / mies.</b></div><div class="ln"><span>Odzyskany przychód</span><b>'+zl(o.rev)+'</b></div><div class="ln"><span>Koszt abonamentu ('+PLAN_NAMES[S.plan]+')</span><b>−'+zl(o.cost)+'</b></div><div class="ln"><span>Zysk netto / miesiąc</span><b style="color:#86efac">'+zl(o.net)+'</b></div><div class="ln"><span>Zysk netto / rok</span><b>'+zl(o.year)+'</b></div><div class="ln"><span>Abonament zwraca się po</span><b>'+(o.days===null?'—':(o.be<=1?'pierwszym zleceniu':f(o.be)+' zleceniach')+' (~'+Math.ceil(o.days)+' dniach)')+'</b></div><div class="ln"><span>Tyle uciekało Ci miesięcznie bez bota*</span><b>'+zl(o.lost)+'</b></div><div style="font-size:11.5px;color:#86efac;margin-top:6px">*gdyby każdy nieodebrany telefon był zleceniem</div>';
+}
+function bizOut(){
+  const r=S.roi;const mrr=r.firms*S.plan,cogs=r.firms*r.cost,gp=mrr-cogs;const per=S.plan-r.cost;
+  return '<div class="grid g3"><div class="kpi"><div class="l">MRR</div><div class="v">'+zl(mrr)+'</div><div class="s">'+r.firms+' firm × '+S.plan+' zł</div></div><div class="kpi"><div class="l">Marża brutto / mies.</div><div class="v">'+zl(gp)+'</div><div class="s">'+(mrr?Math.round(gp/mrr*100):0)+'% (koszt własny '+zl(cogs)+')</div></div><div class="kpi"><div class="l">Przychód roczny (ARR)</div><div class="v">'+zl(mrr*12)+'</div><div class="s">'+(per>0?'do 10 000 zł zysku/mies. potrzeba '+Math.ceil(10000/per)+' firm':'podnieś plan lub obniż koszty')+'</div></div></div>';
+}
+function slider(key,label,min,max,step,unit,fmt){const v=S.roi[key];return '<div class="sl"><div class="top2"><span>'+label+'</span><b id="lbl-'+key+'">'+v+unit+'</b></div><input type="range" data-roi="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></div>';}
+function viewRoi(){
+  const plans=[[99,'Start','1 numer, podstawowy kalendarz'],[149,'Pro','więcej rozmów, powiadomienia, eksport'],[199,'Biznes','kilku pracowników, raporty']];
+  return '<h1>Kalkulator ROI</h1><p class="sub">Ustaw liczby ze swojej firmy i zobacz, ile zleceń wraca dzięki botowi.</p>'
+  +'<div class="plans" style="margin-bottom:16px">'+plans.map(a=>'<button class="plan'+(S.plan===a[0]?' on':'')+'" data-act="plan" data-plan="'+a[0]+'"><b>'+a[1]+'</b>'+a[0]+' zł / mies.<small>'+a[2]+' (przykładowy opis planu)</small></button>').join('')+'</div>'
+  +'<div class="grid g2" style="align-items:start"><div class="card"><h2>Twoja firma</h2>'+slider('missed','Nieodebrane telefony / tydzień',1,60,1,'')+slider('value','Średnia wartość zlecenia',50,5000,10,' zł')+slider('rate','Klienci, którzy odpiszą i umówią wizytę',5,80,1,'%')+'<div class="hint">Punkt odniesienia: dopiero po zmierzeniu u siebie wiesz, jaki % klientów odpisuje. Zacznij ostrożnie (20–35%).</div></div><div class="card res" id="roiOut">'+roiOut()+'</div></div>'
+  +'<div class="card" style="margin-top:16px"><h2>Model biznesowy dla Ciebie jako dostawcy</h2><div class="grid g2"><div>'+slider('firms','Liczba płacących firm',1,200,1,'')+'</div><div>'+slider('cost','Twój koszt na firmę (SMS, AI, numer)',5,80,1,' zł')+'</div></div><div id="bizOut">'+bizOut()+'</div><p class="hint" style="margin-top:8px">Koszt własny to założenie do edycji. Sprawdź realne ceny SMS i modelu AI u wybranych dostawców.</p></div>';
+}
+
+function copyBlock(id,title,text){return '<div class="codewrap"><button class="btn" data-act="copy" data-t="'+id+'">Kopiuj</button><pre id="'+id+'">'+esc(text)+'</pre></div>';}
+function viewProd(){
+  const prompt=['Jesteś asystentem firmy usługowej „{firma}” (branża: {branza}).','Prowadzisz rozmowę SMS z klientem, który nie dodzwonił się do właściciela.','Cel: ustalić usługę, pilność, adres (jeśli potrzebny dojazd) i preferowany termin.','Zasady: pisz po polsku, max 2 zdania, jedno pytanie naraz.','Ceny podawaj wyłącznie z cennika: {cennik_json}.','Gdy dane są kompletne, zaproponuj jeden termin z listy wolnych okien: {wolne_okna}.','Po każdej odpowiedzi zwróć w osobnym polu JSON:','{"intencja":"rezerwacja|wycena|pilne|inne","usluga":"...","pilnosc":"pilne|standard|niska","adres":"...","preferowany_termin":"YYYY-MM-DD HH:MM","gotowe_do_rezerwacji":true}'].join('\n');
+  const codes=['Gdy nie odbieram:   **61*+48XXXXXXXXX#','Gdy zajęty:         **67*+48XXXXXXXXX#','Gdy brak zasięgu:   **62*+48XXXXXXXXX#','Wyłącz wszystko:    ##002#','(opcjonalnie czas dzwonienia: **61*+48XXXXXXXXX**15#)'].join('\n');
+  const hook=['POST /webhook/nieodebrane','{','  "firma_id": "hydro-serwis-kowalski",','  "from": "+48601234567",     // numer klienta','  "to": "+48500111222",       // numer bota / firmy','  "status": "no-answer",','  "timestamp": "2026-11-30T09:12:44+01:00"','}'].join('\n');
+  return '<h1>Jak to spiąć na produkcji</h1><p class="sub">Ten prototyp pokazuje wartość i interfejs. Poniżej droga do prawdziwego działania, bez pisania własnego backendu na start.</p>'
+  +'<div class="flow"><span>📞 Klient dzwoni</span><em>→</em><span>Przekierowanie „gdy nie odbieram”</span><em>→</em><span>Numer bota (Twilio / SMSAPI)</span><em>→</em><span>Webhook</span><em>→</em><span>Make / n8n</span><em>→</em><span>SMS + AI</span><em>→</em><span>📅 Kalendarz</span></div>'
+  +'<div class="card"><div class="step"><div class="n">1</div><div><h2>Przekierowanie warunkowe w telefonie fachowca</h2><p>Fachowiec nie zmienia numeru. Ustawia przekierowanie na numer bota tylko wtedy, gdy nie odbiera, jest zajęty albo bez zasięgu. Kody GSM działają u większości operatorów, ale zweryfikuj to u swojego (czasem usługę trzeba włączyć w panelu).</p>'+copyBlock('c1','',codes)+'</div></div>'
+  +'<div class="step"><div class="n">2</div><div><h2>Numer bota i wysyłka SMS</h2><p>Potrzebujesz numeru, który odbierze przekierowane połączenie i może wysyłać oraz odbierać SMS-y (np. Twilio, SMSAPI, SerwerSMS). Sprawdź dostępność polskich numerów z obsługą SMS i zasady nazwy nadawcy. Webhook głosowy dostaje numer dzwoniącego, rozłącza połączenie i uruchamia scenariusz.</p>'+copyBlock('c2','',hook)+'</div></div>'
+  +'<div class="step"><div class="n">3</div><div><h2>Scenariusz w Make lub n8n</h2><ol><li>Webhook „nieodebrane” → wyślij pierwszy SMS (szablon z zakładki Ustawienia).</li><li>Webhook „SMS przychodzący” → pobierz historię rozmowy.</li><li>Zapytaj model AI (prompt poniżej) → dostajesz odpowiedź i JSON z danymi.</li><li>Sprawdź wolne okna w kalendarzu (Google Calendar: free/busy).</li><li>Po potwierdzeniu klienta: utwórz wydarzenie i wyślij SMS z potwierdzeniem.</li><li>Powiadom fachowca (SMS/push) o nowej wizycie, szczególnie pilnej.</li></ol></div></div>'
+  +'<div class="step"><div class="n">4</div><div><h2>Prompt dla modelu AI</h2>'+copyBlock('c4','',prompt)+'</div></div>'
+  +'<div class="step"><div class="n">5</div><div><h2>Zgody i RODO</h2><p>Dodaj informację o przetwarzaniu danych i możliwość rezygnacji (np. odpowiedź STOP). SMS jest odpowiedzią na próbę kontaktu klienta, a nie masową wysyłką, ale zasady zależą od szczegółów. To nie jest porada prawna, skonsultuj wzór regulaminu i klauzulę z prawnikiem.</p></div></div>'
+  +'<div class="step" style="margin-bottom:0"><div class="n">6</div><div><h2>Pierwsze 50 firm (pomysł na start)</h2><ul><li>Demo na telefonie klienta w 5 minut: nieodebrane → SMS na jego oczach.</li><li>14 dni próbnych i raport „odzyskane zlecenia” po tygodniu.</li><li>Branże o wysokiej wartości zlecenia: hydraulicy, mechanicy, ekipy remontowe.</li><li>Pozyskiwanie: grupy fachowców, wizytówki Google, polecenia od pierwszych klientów.</li></ul></div></div></div>';
+}
+
+/* ============ AKCJE ============ */
+let toastT=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2800);}
+function setView(v){U.view=v;try{history.replaceState(null,'','#'+v);}catch(e){}render();window.scrollTo(0,0);}
+function setProfile(p){if(!PROFILES[p])return;S.profile=p;save();wipeSim();U.bDay=null;render();}
+function copyText(id){const e=$('#'+id);if(!e)return;const t=e.textContent;const ok=()=>toast('Skopiowano do schowka');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb());else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){toast('Nie udało się skopiować');}document.body.removeChild(ta);}}
+function closeModal(){$('#modal').innerHTML='';}
+function saveBooking(id){
+  const g=i=>$('#'+i).value;
+  const client=g('m-client').trim(),date=g('m-date'),time=g('m-time');
+  if(!client||!date||!time){toast('Uzupełnij klienta, datę i godzinę.');return;}
+  const o={client:client,phone:g('m-phone').trim(),service:g('m-service').trim()||'Zlecenie',date:date,time:time,value:Math.max(0,+g('m-value')||0),duration:Math.max(15,+g('m-dur')||60),status:g('m-status'),address:g('m-addr').trim(),note:g('m-note').trim()};
+  if(id){const b=S.bookings.find(x=>x.id===id);if(b)Object.assign(b,o);}
+  else S.bookings.push(Object.assign({id:nid(),profile:S.profile,source:'ręczna',createdAt:Date.now(),urgency:'Standardowa'},o));
+  save();closeModal();render();toast(id?'Zapisano zmiany':'Dodano zlecenie');
+}
+const ACT={
+  nav:t=>setView(t.dataset.v),
+  profile:t=>setProfile(t.dataset.p),
+  reset:()=>{if(confirm('Przywrócić dane przykładowe? Twoje zmiany (rezerwacje, ustawienia, własne scenariusze) zostaną usunięte.')){wipeSim();S=seed();save();render();toast('Przywrócono dane przykładowe');}},
+  'sim-start':()=>startSim(),
+  'sim-reset':()=>{wipeSim();renderSim();},
+  'sim-send':()=>{const i=$('#simInput');if(!i)return;const v=i.value;i.value='';clientSend(v);},
+  qr:t=>{const k=t.dataset.k;let txt='';if(k==='y')txt='Tak, pasuje';else if(k==='n')txt='Nie pasuje, może pojutrze rano';else{const a=k.split(':');txt=a[0]==='b'?PROFILES[S.profile].replies[+a[1]]:(S.customReplies[S.profile]||[])[+a[1]];}clientSend(txt);},
+  'qr-del':(t,e)=>{e.stopPropagation();S.customReplies[S.profile].splice(+t.dataset.i,1);save();renderSim();},
+  'qr-add':()=>{const i=$('#newReply');const v=i.value.trim();if(!v){toast('Wpisz treść odpowiedzi klienta.');return;}(S.customReplies[S.profile]=S.customReplies[S.profile]||[]).push(v);save();i.value='';renderSim();toast('Dodano szybką odpowiedź');},
+  'client-add':()=>{const n=$('#newCName').value.trim(),ph=$('#newCPhone').value.trim();if(!n||!ph){toast('Podaj imię i telefon klienta.');return;}S.clients.push({name:n,phone:ph});save();$('#newCName').value='';$('#newCPhone').value='';renderSim();toast('Dodano klienta testowego');},
+  'sim-book':()=>simBook(),
+  'toggle-json':()=>{U.showJson=!U.showJson;renderSim();},
+  'bk-filter':t=>{U.bFilter=t.dataset.f;render();},
+  'bk-day':t=>{U.bDay=U.bDay===t.dataset.d?null:t.dataset.d;if(U.bDay)U.bFilter='all';render();},
+  'bk-add':()=>bookingModal(null),
+  'bk-edit':t=>bookingModal(t.dataset.id),
+  'bk-save':t=>saveBooking(t.dataset.id),
+  'bk-del':t=>{if(confirm('Usunąć to zlecenie?')){S.bookings=S.bookings.filter(b=>b.id!==t.dataset.id);S.calls.forEach(c=>{if(c.bookingId===t.dataset.id)c.bookingId=null;});save();closeModal();render();toast('Usunięto zlecenie');}},
+  'modal-close':closeModal,
+  'modal-bg':(t,e)=>{if(e.target===t)closeModal();},
+  'svc-add':()=>{S.services[S.profile].push({name:'Nowa usługa',price:100,duration:60,kw:''});save();render();},
+  'svc-del':t=>{const a=S.services[S.profile];if(a.length<=1){toast('Zostaw przynajmniej jedną usługę.');return;}a.splice(+t.dataset.i,1);save();render();},
+  'tpl-reset':()=>{const P=PROFILES[S.profile];S.settings[S.profile].tpl=P.tpl;S.settings[S.profile].confirmTpl=P.confirmTpl;save();render();toast('Przywrócono domyślne SMS-y');},
+  plan:t=>{S.plan=+t.dataset.plan;save();render();},
+  copy:t=>copyText(t.dataset.t)
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const f=ACT[t.dataset.act];if(f)f(t,e);});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(e.target.id==='simInput'){e.preventDefault();ACT['sim-send']();}
+  else if(e.target.id==='newReply'){e.preventDefault();ACT['qr-add']();}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.actChange==='profile'){setProfile(t.value);return;}
+  if(t.dataset.setting){
+    const st=S.settings[S.profile];st[t.dataset.setting]=t.type==='checkbox'?t.checked:t.value;save();
+    if(U.view==='conf'){const prev=fill(st.tpl,{firma:st.company,imie:st.owner});const i=smsInfo(prev);const a=$('#pvText'),b=$('#pvName'),c=$('#smsLen');if(a)a.textContent=prev;if(b)b.textContent=st.company;if(c)c.textContent=i.len+' znaków · '+i.seg+' SMS'+(i.uni?' (polskie znaki = krótsze segmenty: 70 zn.)':'');}
+    return;
+  }
+  if(t.dataset.svc){const a=t.dataset.svc.split(':');const s=S.services[S.profile][+a[0]];if(s){s[a[1]]=(a[1]==='price'||a[1]==='duration')?Math.max(0,+t.value||0):t.value;save();}return;}
+  if(t.dataset.roi){S.roi[t.dataset.roi]=+t.value;save();const l=$('#lbl-'+t.dataset.roi);const units={missed:'',value:' zł',rate:'%',firms:'',cost:' zł'};if(l)l.textContent=t.value+(units[t.dataset.roi]||'');const r=$('#roiOut'),b=$('#bizOut');if(r)r.innerHTML=roiOut();if(b)b.innerHTML=bizOut();return;}
+  if(t.dataset.bkstatus){const b=S.bookings.find(x=>x.id===t.dataset.bkstatus);if(b){b.status=t.value;save();render();toast('Status zmieniony: '+t.value);}return;}
+  if(t.id==='m-service'){const s=S.services[S.profile].find(x=>x.name===t.value);if(s){const v=$('#m-value'),d=$('#m-dur');if(v&&!v.value)v.value=s.price;if(d)d.value=s.duration;}}
+});
+
+/* ============ START ============ */
+function init(){
+  load();
+  const h=(location.hash||'').replace('#','');
+  if(['dash','sim','book','conf','roi','prod'].indexOf(h)>=0)U.view=h;
+  render();
+}
+window.__oddzwonbot={get S(){return S;},get conv(){return conv;},extract,findSlot,clientSend,startSim,simBook,render,viewDash,viewSim,viewBook,viewConf,viewRoi,viewProd,bookingModal,saveBooking,ACT,seed,setProfile,setView};
+init();
+})();
+</script>
+</body>
+</html>
